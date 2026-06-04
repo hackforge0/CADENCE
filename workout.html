@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout</title>
+    <link rel="stylesheet" href="workoutstyle.css">
+</head>
+<body>
+
+    <div class="day-tabs">
+        <button class="day-tab active" onclick="switchDay('Monday')">Monday</button>
+        <button class="day-tab" onclick="switchDay('Tuesday')">Tuesday</button>
+        <button class="day-tab" onclick="switchDay('Wednesday')">Wednesday</button>
+        <button class="day-tab" onclick="switchDay('Thursday')">Thursday</button>
+        <button class="day-tab" onclick="switchDay('Friday')">Friday</button>
+        <button class="day-tab" onclick="switchDay('Saturday')">Saturday</button>
+        <button class="day-tab" onclick="switchDay('Sunday')">Sunday</button>
+    </div>
+
+    <input id="workname" type="text" placeholder="Workout Name">
+    <br>
+    <div class="workout-container"></div>
+
+    <br>
+    <button class="add-exercise" onclick="addExercise()">Add Exercise</button>
+    <button class="save-workout" onclick="saveWorkout()">Save Workout</button>
+
+    <button class="save-workout" onclick="exportWorkout()">Export Day</button>
+<button class="save-workout" onclick="importWorkout()">Import Day</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+
+    <script src="workoutscript.js"></script>
+    <script src="nav.js"></script>
+</body>
+</html>

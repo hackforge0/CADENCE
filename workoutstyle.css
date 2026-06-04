@@ -1,0 +1,50 @@
+.day-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px;
+}
+
+.day-tab {
+    position: relative;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: 1px black solid;
+    border-radius: 5px;
+    cursor: pointer;
+    background: white;
+}
+
+.day-tab.active {
+    background: black;
+    color: white;
+}
+
+#workname, .exercise-name, .sets, .reps, .superset-group {
+    position: relative;
+    flex-direction: row;
+    margin: 10px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: 1px black solid;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.add-exercise, .save-workout, .remove-exercise {
+    position: relative;
+    margin: 10px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: 1px black solid;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.remove-exercise {
+    background: white;
+    color: black;
+}

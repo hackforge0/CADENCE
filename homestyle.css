@@ -1,0 +1,61 @@
+html,body{
+  height:100%;
+}
+
+body{
+  
+  margin:0;
+  display:table;
+}
+.e-o {
+   font-family: "Erica One", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+
+}
+
+
+.selected {
+    background-color: transparent;
+    border: 1px solid black;
+    border-radius: 10px;
+    
+    font-family: "Erica One", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+
+    cursor: pointer;
+
+}
+
+.menuButton {
+    position: relative;
+    background-color: transparent;
+    border: none;
+    
+    font-family: "Erica One", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    width: 500px;
+    left: -200px;
+    cursor: pointer;
+}
+
+.WorkoutMenu {
+    background:rgb(206, 206, 206);
+    display:table-cell;
+    
+    
+}
+
+.Homepage {
+    background-color: #dfdfdf;
+    position: relative;
+    left:-200px;
+    width: 1300px;
+    top:-21px; 
+    height: 100%;
+    
+}
+
+

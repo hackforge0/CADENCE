@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer</title>
+    <link rel="stylesheet" href="timerstyle.css">
+    <style>
+        .settings-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: 2px solid #353535;
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .settings-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+            z-index: 200;
+        }
+
+        .settings-overlay.open {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .settings-drawer {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 18px 18px 0 0;
+            padding: 24px 28px 36px;
+            font-family: "Erica One", sans-serif;
+        }
+
+        .settings-drawer h2 {
+            margin: 0 0 20px;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .settings-drawer h2 button {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            line-height: 1;
+            color: #353535;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .setting-row label {
+            font-size: 0.95rem;
+            min-width: 110px;
+            color: #353535;
+        }
+
+        .setting-row input[type=range] {
+            flex: 1;
+            accent-color: rgb(64, 201, 255);
+        }
+
+        .setting-row .val {
+            font-size: 0.9rem;
+            min-width: 50px;
+            text-align: right;
+            color: #555;
+        }
+
+        .settings-divider {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+            margin: 20px 0 16px;
+        }
+
+        .session-estimate {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            color: #353535;
+            line-height: 1.7;
+        }
+
+        .session-estimate strong {
+            font-size: 1.1rem;
+            color: rgb(64, 201, 255);
+        }
+
+        .settings-apply {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-family: "Erica One", sans-serif;
+            font-weight: bold;
+            background: rgb(64, 201, 255);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+
+    <div class="settings-overlay" id="settingsOverlay">
+        <div class="settings-drawer">
+            <h2>
+                Timer Settings
+                <button id="closeSettings">✕</button>
+            </h2>
+
+            <div class="setting-row">
+    <label>Target session</label>
+    <input type="range" id="setWork" min="5" max="120" step="5" value="45">
+    <span class="val" id="valWork">45 min</span>
+</div>
+
+            
+
+            <div class="setting-row">
+                <label>Rest time</label>
+                <input type="range" id="setRest" min="10" max="120" step="5" value="45">
+                <span class="val" id="valRest">45s</span>
+            </div>
+
+            <div class="setting-row">
+                <label>Setup time</label>
+                <input type="range" id="setSetup" min="10" max="120" step="5" value="75">
+                <span class="val" id="valSetup">75s</span>
+            </div>
+
+            <hr class="settings-divider">
+
+            <div class="session-estimate" id="sessionEstimate">
+                Loading estimate...
+            </div>
+
+            <button class="settings-apply" id="applySettings">Apply & Close</button>
+        </div>
+    </div>
+
+    <div class="WorkoutMenu">
+        <b><h3 id="status">Rest</h3></b>
+        <center>
+            <div class="circle">
+                <svg>
+                    <circle class="circular" cx="100" cy="100" r="90"></circle>
+                    <circle class="progress" cx="100" cy="100" r="90"></circle>
+                </svg>
+                <div class="timer">Start</div>
+            </div>
+        </center>
+        <center>
+            <h3 id="setStatus"></h3>
+            <button class="start" hidden="true">Start</button>
+            <button class="pause">Pause</button>
+            <button class="skip">Skip</button>
+        </center>
+    </div>
+
+    <script src="scripttimer.js"></script>
+    <script src="nav.js"></script>
+
+    <script>
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsOverlay = document.getElementById('settingsOverlay');
+const closeSettings = document.getElementById('closeSettings');
+const applySettings = document.getElementById('applySettings');
+
+const setWork = document.getElementById('setWork');
+const setRest = document.getElementById('setRest');
+const setSetup = document.getElementById('setSetup');
+const valWork = document.getElementById('valWork');
+const valRest = document.getElementById('valRest');
+const valSetup = document.getElementById('valSetup');
+const sessionEstimate = document.getElementById('sessionEstimate');
+
+
+
+function fmtSec(s) {
+    if (s < 60) return s + 's';
+    const m = Math.floor(s / 60), sec = s % 60;
+    return sec > 0 ? m + 'm ' + sec + 's' : m + 'm';
+}
+
+function calcTotalWorkSec() {
+    // Pure exercise time — sum of all (sets * reps * 3) across exercises
+    return workout.exercises.reduce((sum, ex) => sum + ex.sets * ex.reps * 3, 0);
+}
+
+function countGaps() {
+    // Number of rest gaps (between sets) and setup gaps (between exercises)
+    let restGaps = workout.exercises.reduce((sum, ex) => sum + (ex.sets - 1), 0);
+    let setupGaps = workout.exercises.length - 1;
+    return { restGaps, setupGaps };
+}
+
+function calcEstimate(restVal, setupVal) {
+    const { restGaps, setupGaps } = countGaps();
+    const totalWork = calcTotalWorkSec();
+    const total = totalWork + restGaps * restVal + setupGaps * setupVal;
+
+    let breakdown = workout.exercises.map((ex, i) => {
+        const workSec = ex.sets * ex.reps * 3;
+        const rests = (ex.sets - 1) * restVal;
+        const setup = i > 0 ? setupVal : 0;
+        return `<b>${ex.name}</b>: ${ex.sets} set${ex.sets > 1 ? 's' : ''} — ${fmtSec(workSec + rests + setup)}`;
+    });
+
+    return { total, breakdown };
+}
+
+function scaleToTarget() {
+    // When user sets a target session length, solve for rest & setup
+    // that fit everything within it. Setup gets 40% of spare time, rest 60%.
+    const targetSec = parseInt(setWork.value) * 60;
+    const totalWorkSec = calcTotalWorkSec();
+    const { restGaps, setupGaps } = countGaps();
+
+    const spare = targetSec - totalWorkSec;
+
+    if (spare <= 0 || (restGaps === 0 && setupGaps === 0)) {
+        return { rest: 0, setup: 0 };
+    }
+
+    const totalGaps = restGaps + setupGaps;
+    // Give setup gaps 40% of spare, rest gaps 60%
+    const restShare  = spare * 0.6;
+    const setupShare = spare * 0.4;
+
+    const rest  = restGaps  > 0 ? Math.max(5, Math.round(restShare  / restGaps  / 5) * 5) : 0;
+    const setup = setupGaps > 0 ? Math.max(5, Math.round(setupShare / setupGaps / 5) * 5) : 0;
+
+    return { rest, setup };
+}
+
+function syncLabels() {
+    const { rest, setup } = scaleToTarget();
+
+    // Push scaled values into the sliders so they reflect reality
+    setRest.value  = Math.min(rest,  parseInt(setRest.max));
+    setSetup.value = Math.min(setup, parseInt(setSetup.max));
+
+    valWork.textContent  = parseInt(setWork.value) + ' min';
+    valRest.textContent  = fmtSec(parseInt(setRest.value));
+    valSetup.textContent = fmtSec(parseInt(setSetup.value));
+
+    const { total, breakdown } = calcEstimate(parseInt(setRest.value), parseInt(setSetup.value));
+
+    const diff = total - parseInt(setWork.value) * 60;
+    const diffStr = diff === 0 ? 'exact fit'
+        : diff > 0 ? `~${fmtSec(diff)} over target`
+        : `~${fmtSec(Math.abs(diff))} under target`;
+
+    sessionEstimate.innerHTML =
+        `<strong>~${fmtSec(total)}</strong> estimated &nbsp;<span style="color:#888;font-size:0.8rem">(${diffStr})</span><br><br>` +
+        breakdown.join('<br>') +
+        `<br><br><span style="color:#888;font-size:0.8rem">Rest: ${fmtSec(parseInt(setRest.value))} &nbsp;|&nbsp; Setup: ${fmtSec(parseInt(setSetup.value))}</span>`;
+}
+
+// Allow manual tweaking of rest/setup after auto-scale
+setRest.addEventListener('input', () => {
+    valRest.textContent = fmtSec(parseInt(setRest.value));
+    const { total, breakdown } = calcEstimate(parseInt(setRest.value), parseInt(setSetup.value));
+    const diff = total - parseInt(setWork.value) * 60;
+    const diffStr = diff === 0 ? 'exact fit'
+        : diff > 0 ? `~${fmtSec(diff)} over target`
+        : `~${fmtSec(Math.abs(diff))} under target`;
+    sessionEstimate.innerHTML =
+        `<strong>~${fmtSec(total)}</strong> estimated &nbsp;<span style="color:#888;font-size:0.8rem">(${diffStr})</span><br><br>` +
+        breakdown.join('<br>') +
+        `<br><br><span style="color:#888;font-size:0.8rem">Rest: ${fmtSec(parseInt(setRest.value))} &nbsp;|&nbsp; Setup: ${fmtSec(parseInt(setSetup.value))}</span>`;
+});
+
+setSetup.addEventListener('input', () => {
+    valSetup.textContent = fmtSec(parseInt(setSetup.value));
+    const { total, breakdown } = calcEstimate(parseInt(setRest.value), parseInt(setSetup.value));
+    const diff = total - parseInt(setWork.value) * 60;
+    const diffStr = diff === 0 ? 'exact fit'
+        : diff > 0 ? `~${fmtSec(diff)} over target`
+        : `~${fmtSec(Math.abs(diff))} under target`;
+    sessionEstimate.innerHTML =
+        `<strong>~${fmtSec(total)}</strong> estimated &nbsp;<span style="color:#888;font-size:0.8rem">(${diffStr})</span><br><br>` +
+        breakdown.join('<br>') +
+        `<br><br><span style="color:#888;font-size:0.8rem">Rest: ${fmtSec(parseInt(setRest.value))} &nbsp;|&nbsp; Setup: ${fmtSec(parseInt(setSetup.value))}</span>`;
+});
+
+setWork.addEventListener('input', syncLabels);
+
+settingsBtn.addEventListener('click', () => {
+    settingsOverlay.classList.add('open');
+    syncLabels();
+});
+
+closeSettings.addEventListener('click', () => settingsOverlay.classList.remove('open'));
+settingsOverlay.addEventListener('click', e => {
+    if (e.target === settingsOverlay) settingsOverlay.classList.remove('open');
+});
+
+applySettings.addEventListener('click', () => {
+    window.REST_DURATION  = parseInt(setRest.value);
+    window.SETUP_DURATION = parseInt(setSetup.value);
+    localStorage.setItem('timer_rest',  setRest.value);
+    localStorage.setItem('timer_setup', setSetup.value);
+    localStorage.setItem('timer_work',  setWork.value);
+    settingsOverlay.classList.remove('open');
+});
+    </script>
+</body>
+</html>

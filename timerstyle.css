@@ -1,0 +1,66 @@
+body{
+    display:flex;
+    justify-content:center;
+    font-family: "Erica One", sans-serif;
+    height:100svh;
+    margin:20px;
+    background: rgb(255, 255, 255);
+}
+
+.circle {
+   position: relative;
+   width: 200px;
+    height: 200px;
+}
+svg{
+    transform: rotate(-90deg);
+    width: 200px;
+    height: 200px;
+}
+
+circle{
+    fill: none;
+    stroke-width: 15px;
+    stroke-linecap: round;
+    
+}
+
+.circular{
+    stroke: rgb(53, 53, 53);
+    position: absolute;
+}
+.progress{
+    stroke: rgb(64, 201, 255);
+    stroke-dasharray: 565;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear;
+}
+
+.timer{
+    font-size: 2rem;
+    font-weight: bold;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+
+.start, .pause, .skip {
+    position: relative;
+   
+    flex-direction:row;
+    margin: 10px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    
+}
+
+.WorkoutMenu{
+
+    text-align: center;
+}
